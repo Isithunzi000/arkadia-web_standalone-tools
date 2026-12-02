@@ -6,7 +6,7 @@
 <title>Arkadia MUD - Narzedzia</title>
 <meta name="description" content="Kalendarz RL-IG (Imperium, Ishtar) i przelicznik walut dla gry MUD Arkadia. Dziala offline.">
 <meta name="theme-color" content="#1a1a2e">
-<meta name="arkadia-build" content="1.13.3">
+<meta name="arkadia-build" content="1.13.4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -362,7 +362,7 @@ Ustaw czas RL i IG, kliknij Oblicz.</span></div>
   </div>
 </div>
 
-<div class="ver">Arkadia Narzędzia v1.13.3 | 02-11-2026</div>
+<div class="ver">Arkadia Narzędzia v1.13.4 | 02-12-2026</div>
 
 <script>
 "use strict";
@@ -458,9 +458,13 @@ var IMP_GN = [
 // zegara RL Warszawa - zmiana okna prime time (faza 11.2026).
 var GN_WS = 20*60, GN_WE = 22*60, GN_PR = 1285, GN_YRS = 4, GN_CLU = 180*60*1000;
 
-// Now (Mannslieb): moment fazowy = 03:00 IG doby nastepujacej po dobie z
-// tabeli NEW_MOONS (kanon v3, dane empiryczne 10.2026).
-var NM_FLIP = 3;
+// Now (Mannslieb): moment fazowy = 21:00 IG doby z tabeli NEW_MOONS (ta sama
+// chwila co dawne 03:00 doby nastepujacej, inny punkt odniesienia). Kalibracja
+// z /czas_imperium 02-12-2026 (doba 94 IG): nowie 114/139/164 zgadzaja sie
+// z 21:00 IG doby z tabeli, odchylenie RL <= 2 min (harness suite P).
+var NM_FLIP = 21;
+// Pelnia: etykieta RL = 21:00 IG doby pelni z tabeli (screen 02-12-2026).
+var FM_LBL = 21;
 
 var GN_CLOCK_FMT = new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 function warsawClockMinutes(realMs){
@@ -543,11 +547,11 @@ function impNewMoonNight(day,hour,min){
   return best;
 }
 
-// Moment fazowy nowu: minimum delty IG do (d+1, 03:00).
+// Moment fazowy nowu: minimum delty IG do (d, 21:00).
 function impNewMoonFlip(day,hour,min){
   var best=null;
   for(var i=0;i<IMP_SNM.length;i++){
-    var fd=impNorm(IMP_SNM[i]+1);
+    var fd=impNorm(IMP_SNM[i]);
     var base=impDelta(day,hour,min,fd,NM_FLIP,0);
     if(best===null||base<best.dMin)best={dMin:base,doy:fd};
   }
@@ -671,7 +675,7 @@ function impEvents(day,hour,min,now){
     fullLines.push("    TRWA TERAZ (do "+fDt(new Date(baseMs+mEndFull*IMP_MS))+")");
     fullKey=-1;
   }else{
-    var dMinFull=impDelta(day,hour,min,fullDoy,0,0);
+    var dMinFull=impDelta(day,hour,min,fullDoy,FM_LBL,0);
     fullLines.push("    Data RL: "+fDt(new Date(baseMs+dMinFull*IMP_MS)));
     fullLines.push("    Za:      "+fRD(impToRL(dMinFull)));
     fullKey=dMinFull;
@@ -1086,7 +1090,7 @@ function restoreFromMem(){
 #pwa-version{position:fixed;right:8px;bottom:6px;font-size:10px;color:var(--fg2);opacity:.55;z-index:99;pointer-events:none;font-family:monospace}
 </style>
 <div id="pwa-toast" role="status"><span>Dostępna nowa wersja.</span><button id="pwa-reload">Odśwież</button></div>
-<div id="pwa-version">v1.13.3</div>
+<div id="pwa-version">v1.13.4</div>
 <script>
 (function(){
   var v=document.getElementById("pwa-version");
